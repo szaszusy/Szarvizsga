@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Számítógép architektúrák (GKNB_INTM110) – Vizsgagyakorló (103 kérdés)</title>
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS – Mélykék / Indigo / Szürke egyetemi műszaki paletta
+       ===================================================================== */
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+
+      --primary: #3730a3;       /* indigo-800 */
+      --primary-hover: #312e81; /* indigo-900 */
+      --primary-light: #eef2ff; /* indigo-50 */
+      --primary-border: #c7d2fe;
+
+      --accent: #0f172a;
+      --ok: #15803d;            /* green-700 */
+      --ok-bg: #dcfce7;         /* green-100 */
+      --ok-border: #86efac;
+      --bad: #b91c1c;           /* red-700 */
+      --bad-bg: #fee2e2;        /* red-100 */
+      --bad-border: #fca5a5;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 30px rgba(15, 23, 42, 0.12);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --radius-pill: 999px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-alt: #0f172a;
+      --border: #24324d;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-light: rgba(99, 102, 241, 0.16);
+      --primary-border: rgba(99, 102, 241, 0.42);
+
+      --accent: #e2e8f0;
+      --ok: #4ade80;
+      --ok-bg: rgba(34, 197, 94, 0.16);
+      --ok-border: rgba(74, 222, 128, 0.5);
+      --bad: #f87171;
+      --bad-bg: rgba(239, 68, 68, 0.16);
+      --bad-border: rgba(248, 113, 113, 0.5);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+    }
+
+    /* =====================================================================
+       ALAP STÍLUSOK ÉS LAYOUT
+       ===================================================================== */
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    /* Fejléc */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1e1b4b, #3730a3);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(55, 48, 163, 0.3);
+    }
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin: 0;
+    }
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      margin: 0;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Gombok */
+    button, .btn {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(55, 48, 163, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #ffffff;
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-alt);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-icon {
+      padding: 9px 11px;
+      min-width: 40px;
+    }
+    .btn-lg {
+      padding: 14px 24px;
+      font-size: 1rem;
+      border-radius: 12px;
+    }
+
+    /* Kártyák */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+    .section-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-soft);
+      margin: 0 0 12px;
+    }
+
+    /* Hero statisztika sáv a kezdőlapon */
+    .hero {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #3730a3 100%);
+      color: #ffffff;
+      border: none;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0 0 18px;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 0.95rem;
+      max-width: 68ch;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 10px;
+    }
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .stat-pill .val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .stat-pill .lbl {
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    /* Kategória / forrás szűrő kártyák */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .cat-card {
+      text-align: left;
+      padding: 15px 16px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cat-card:hover {
+      border-color: var(--primary-border);
+      background: var(--primary-light);
+    }
+    .cat-card.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+    }
+    .cat-card-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cat-name {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+    .cat-count {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--primary);
+    }
+    .cat-desc {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      font-weight: 400;
+    }
+
+    /* Beállítások sor */
+    .settings-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 7px 13px;
+      font-size: 0.86rem;
+      border-radius: 7px;
+      color: var(--text-muted);
+    }
+    .segmented button.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: var(--shadow-sm);
+    }
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .home-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    /* Badge-ek */
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      letter-spacing: 0.01em;
+    }
+    .b-mintavizsga { background: #e0e7ff; color: #3730a3; border-color: #c7d2fe; }
+    .b-1zh { background: #dbeafe; color: #1e40af; border-color: #bfdbfe; }
+    .b-2zh { background: #f3e8ff; color: #6b21a8; border-color: #e9d5ff; }
+    .b-generalt { background: #ccfbf1; color: #115e59; border-color: #99f6e4; }
+    .b-szamitas { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .b-type { background: var(--surface-alt); color: var(--text-soft); border-color: var(--border); }
+
+    [data-theme="dark"] .b-mintavizsga { background: rgba(99,102,241,0.2); color: #a5b4fc; border-color: rgba(99,102,241,0.4); }
+    [data-theme="dark"] .b-1zh { background: rgba(59,130,246,0.2); color: #93c5fd; border-color: rgba(59,130,246,0.4); }
+    [data-theme="dark"] .b-2zh { background: rgba(168,85,247,0.2); color: #d8b4fe; border-color: rgba(168,85,247,0.4); }
+    [data-theme="dark"] .b-generalt { background: rgba(20,184,166,0.2); color: #5eead4; border-color: rgba(20,184,166,0.4); }
+    [data-theme="dark"] .b-szamitas { background: rgba(245,158,11,0.2); color: #fcd34d; border-color: rgba(245,158,11,0.4); }
+
+    /* =====================================================================
+       KVÍZ NÉZET
+       ===================================================================== */
+    .quiz-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+    .hud-counters {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+    .hud-ok { color: var(--ok); }
+    .hud-bad { color: var(--bad); }
+    .hud-pct {
+      background: var(--primary-light);
+      color: var(--primary);
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--primary-border);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--border);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3730a3, #6366f1);
+      border-radius: var(--radius-pill);
+      transition: width 0.25s ease;
+    }
+
+    .question-text {
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.45;
+      margin: 4px 0 22px;
+      color: var(--text);
+    }
+
+    .answers-tf {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .answers-mc {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .ans-btn {
+      width: 100%;
+      text-align: left;
+      justify-content: flex-start;
+      padding: 15px 18px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      border-radius: 12px;
+      color: var(--text);
+      min-height: 58px;
+    }
+    .ans-btn.tf-btn {
+      justify-content: center;
+      font-size: 1.08rem;
+      padding: 20px;
+    }
+    .ans-key {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      min-width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      display: inline-grid;
+      place-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-soft);
+      flex-shrink: 0;
+    }
+    .ans-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .ans-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+    .ans-btn.correct .ans-key {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #fff;
+    }
+    .ans-btn.wrong {
+      background: var(--bad-bg);
+      border-color: var(--bad);
+      color: var(--bad);
+    }
+    .ans-btn.wrong .ans-key {
+      background: var(--bad);
+      border-color: var(--bad);
+      color: #fff;
+    }
+
+    .feedback-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border-left: 5px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.94rem;
+    }
+    .feedback-box.ok { border-left-color: var(--ok); background: var(--ok-bg); }
+    .feedback-box.bad { border-left-color: var(--bad); background: var(--bad-bg); }
+    .feedback-title {
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .feedback-box.ok .feedback-title { color: var(--ok); }
+    .feedback-box.bad .feedback-title { color: var(--bad); }
+
+    .quiz-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .kbd-hint {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+    kbd {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       EREDMÉNY NÉZET
+       ===================================================================== */
+    .result-hero {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      flex-shrink: 0;
+    }
+    .ring-wrap svg { transform: rotate(-90deg); }
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .ring-pct {
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .ring-grade {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-soft);
+      margin-top: 4px;
+    }
+    .review-item {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: var(--surface-alt);
+    }
+    .review-item.ok { border-left: 4px solid var(--ok); }
+    .review-item.bad { border-left: 4px solid var(--bad); }
+    .review-q { font-weight: 700; margin-bottom: 6px; }
+    .review-meta { font-size: 0.85rem; color: var(--text-muted); }
+
+    /* =====================================================================
+       KÉRDÉSBANK BÖNGÉSZŐ
+       ===================================================================== */
+    .bank-controls {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .input, .select {
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus, .select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+    .bank-item {
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: var(--surface-alt);
+    }
+    .bank-ans {
+      display: inline-block;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+      margin-right: 6px;
+    }
+    .bank-ans.true { background: var(--ok-bg); color: var(--ok); }
+    .bank-ans.false { background: var(--bad-bg); color: var(--bad); }
+    .bank-ans.mc { background: var(--primary-light); color: var(--primary); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      .app-shell { padding: 12px 12px 36px; }
+      .card { padding: 16px; }
+      .answers-tf { grid-template-columns: 1fr; }
+      .bank-controls { grid-template-columns: 1fr; }
+      .question-text { font-size: 1.08rem; }
+      .kbd-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- FELSŐ NAVIGÁCIÓS SÁV -->
+    <header class="topbar">
+      <div class="brand" id="btnHomeBrand" title="Vissza a kezdőlapra">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2"/>
+            <rect x="9" y="9" width="6" height="6"/>
+            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/>
+          </svg>
+        </div>
+        <div>
+          <p class="brand-title">Számítógép architektúrák</p>
+          <p class="brand-sub">GKNB_INTM110 · SzE Egyesített Vizsgagyakorló</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="btnNavBank" class="btn-ghost" type="button">Kérdésbank</button>
+        <button id="btnTheme" class="btn-icon" type="button" title="Sötét / világos mód váltása" aria-label="Téma váltása">🌙</button>
+      </div>
+    </header>
+
+    <!-- 1. KEZDŐLAP -->
+    <main id="viewHome">
+      <section class="card hero">
+        <h1>Teljes vizsgafelkészítő – 103 egyedi kérdés</h1>
+        <p>Összevonva az összes feltöltött forrásból (Pot Zh SZGA.docx, kérdések2.docx, kérdések_2.docx, kérdések_3.docx) és a generált gyakorlókból: 77 Igaz/Hamis + 26 négy válaszlehetőséges feleletválasztós és számítási feladat.</p>
+        <div class="hero-stats">
+          <div class="stat-pill"><div class="val" id="statTotalQ">103</div><div class="lbl">Egyedi kérdés</div></div>
+          <div class="stat-pill"><div class="val" id="statBest">—</div><div class="lbl">Legjobb eredmény</div></div>
+          <div class="stat-pill"><div class="val" id="statRuns">0</div><div class="lbl">Befejezett kvíz</div></div>
+          <div class="stat-pill"><div class="val" id="statSeen">0 / 103</div><div class="lbl">Gyakorolt kérdés</div></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">1. Válassz kategóriát / forrást</h2>
+        <div class="cat-grid" id="catGrid"></div>
+
+        <div class="settings-row">
+          <div>
+            <div class="section-title" style="margin-bottom:8px;">2. Kérdésszám</div>
+            <div class="segmented" id="countGroup">
+              <button type="button" data-count="10">10</button>
+              <button type="button" data-count="20">20</button>
+              <button type="button" data-count="40">40</button>
+              <button type="button" data-count="all" class="active">Összes</button>
+            </div>
+          </div>
+
+          <div class="toggles">
+            <label class="toggle">
+              <input type="checkbox" id="chkShuffleQ" checked />
+              <span>Kérdések keverése</span>
+            </label>
+            <label class="toggle">
+              <input type="checkbox" id="chkShuffleOpt" checked />
+              <span>Válaszlehetőségek keverése</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="home-actions">
+          <button id="btnStart" class="btn-primary btn-lg" type="button">
+            ▶ Kvíz indítása
+          </button>
+          <button id="btnOpenBank" class="btn-lg" type="button">
+            Kérdésbank &amp; megoldókulcs böngészése
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 2. KVÍZ NÉZET -->
+    <main id="viewQuiz" class="hidden">
+      <section class="card">
+        <div class="quiz-hud">
+          <div id="quizCounter" style="font-weight:700;">1 / 24</div>
+          <div class="hud-counters">
+            <span class="hud-ok" id="hudOk">✓ 0</span>
+            <span class="hud-bad" id="hudBad">✗ 0</span>
+            <span class="hud-pct" id="hudPct">0%</span>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="badges" id="quizBadges"></div>
+        <div class="question-text" id="quizQuestion"></div>
+
+        <div id="quizAnswers"></div>
+
+        <div class="feedback-box hidden" id="quizFeedback">
+          <div class="feedback-title" id="fbTitle"></div>
+          <div id="fbExp"></div>
+        </div>
+
+        <div class="quiz-footer">
+          <button id="btnBackMenu" class="btn-ghost" type="button">← Vissza a menübe</button>
+          <div class="kbd-hint">
+            Billentyűk: <kbd>I</kbd>/<kbd>H</kbd> vagy <kbd>1</kbd>–<kbd>4</kbd> válasz · <kbd>Enter</kbd>/<kbd>→</kbd> tovább
+          </div>
+          <button id="btnNext" class="btn-primary" type="button" disabled>Következő kérdés →</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 3. EREDMÉNY NÉZET -->
+    <main id="viewResult" class="hidden">
+      <section class="card">
+        <div class="result-hero">
+          <div class="ring-wrap">
+            <svg width="140" height="140" viewBox="0 0 140 140">
+              <circle cx="70" cy="70" r="58" fill="none" stroke="var(--border)" stroke-width="14"/>
+              <circle id="ringCircle" cx="70" cy="70" r="58" fill="none" stroke="var(--primary)" stroke-width="14" stroke-linecap="round" stroke-dasharray="364.42" stroke-dashoffset="364.42"/>
+            </svg>
+            <div class="ring-label">
+              <div class="ring-pct" id="resPct">0%</div>
+              <div class="ring-grade" id="resGrade">—</div>
+            </div>
+          </div>
+          <div style="flex:1; min-width:220px;">
+            <h2 id="resTitle" style="margin:0 0 6px; font-size:1.45rem;">Eredmény</h2>
+            <p id="resSummary" style="margin:0 0 14px; color:var(--text-muted);"></p>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+              <button id="btnRetryWrong" class="btn-primary hidden" type="button">↻ Csak a hibásak újrapróbálása</button>
+              <button id="btnNewQuiz" type="button">Új kvíz indítása</button>
+              <button id="btnResHome" class="btn-ghost" type="button">Kezdőlap</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h2 class="section-title" style="margin:0;">Részletes átnéző lista</h2>
+          <div class="segmented" id="reviewFilter">
+            <button type="button" data-rf="all" class="active">Összes</button>
+            <button type="button" data-rf="wrong">Csak hibásak</button>
+          </div>
+        </div>
+        <div id="reviewList"></div>
+      </section>
+    </main>
+
+    <!-- 4. KÉRDÉSBANK BÖNGÉSZŐ -->
+    <main id="viewBank" class="hidden">
+      <section class="card">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0; font-size:1.25rem;">Kérdésbank &amp; megoldókulcs</h2>
+            <p style="margin:2px 0 0; font-size:0.85rem; color:var(--text-soft);" id="bankCountText">103 kérdés</p>
+          </div>
+          <button id="btnBankBack" type="button">← Vissza a kezdőlapra</button>
+        </div>
+
+        <div class="bank-controls">
+          <input id="bankSearch" class="input" type="search" placeholder="Keresés a kérdések és magyarázatok között..." />
+          <select id="bankCat" class="select">
+            <option value="all">Minden kategória</option>
+            <option value="mintavizsga">SzE Mintavizsga</option>
+            <option value="1zh">1. ZH – A &amp; B csoport</option>
+            <option value="generalt">Generált gyakorlók</option>
+            <option value="2zh">2. ZH kifejtős &amp; számítások</option>
+            <option value="szamitas">Számítási feladatok</option>
+          </select>
+          <select id="bankType" class="select">
+            <option value="all">Minden típus</option>
+            <option value="tf">Csak Igaz/Hamis</option>
+            <option value="mc">Csak Feleletválasztós</option>
+          </select>
+        </div>
+
+        <div id="bankList"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /* =====================================================================
+       TELJES KÉRDÉSBANK – 103 EGYEDI KÉRDÉS (77 I/H + 26 MC)
+       ===================================================================== */
+    const QUESTIONS = [
+      // --- A) SzE Mintavizsga – Igaz/Hamis (24 db) ---
+      { id:1, type:"tf", tags:["mintavizsga","generalt"], q:"Egy CPU-ba épített GPU területarányosan minimális részt foglal el.", a:false, exp:"A modern processzorlapkán az integrált GPU (iGPU) jelentős területet foglal el." },
+      { id:2, type:"tf", tags:["mintavizsga","generalt"], q:"Az LMC modell képes a számológépből az adatot közvetlenül a kimeneti kosárba juttatni.", a:true, exp:"Az LMC OUT (902) utasítása közvetlenül a számológépből (akkumulátorból) teszi az adatot a kimeneti kosárba." },
+      { id:3, type:"tf", tags:["mintavizsga"], q:"A Piezo a Canon technológiája.", a:false, exp:"A Piezo az Epson hőmentes tintasugaras technológiája; a Canon technológiája a BubbleJet." },
+      { id:4, type:"tf", tags:["mintavizsga","1zh"], q:"Egy HDD jellemzően rendelkezik BIOS-sal.", a:false, exp:"A HDD firmware-rel rendelkezik; BIOS vagy UEFI az alaplapon található." },
+      { id:5, type:"tf", tags:["mintavizsga","generalt"], q:"A RAID10 lassabb, mint a RAID01.", a:false, exp:"Normál működés során a RAID10 nem lassabb a RAID01-nél, hibatűrésben pedig előnyösebb." },
+      { id:6, type:"tf", tags:["mintavizsga"], q:"A 3LCD technológia a fény áteresztés – fény át nem eresztés elvén alapul.", a:true, exp:"A 3LCD esetében az egyes alapszínekhez tartozó LCD pixelek szabályozzák a fény átengedését vagy blokkolását." },
+      { id:7, type:"tf", tags:["mintavizsga","generalt"], q:"Matematikai logikában az A + (B × C) = (A + B) × (A + C) állítás.", a:true, exp:"A Boole-algebra disztributivitási törvénye minden lehetséges bemeneti kombinációra igaz." },
+      { id:8, type:"tf", tags:["mintavizsga","generalt"], q:"A 4 bites abszolútértékes ábrázolásnál nincs negatív nulla.", a:false, exp:"Előjel–abszolútérték ábrázolásban létezik +0 (0000) és −0 (1000) is." },
+      { id:9, type:"tf", tags:["mintavizsga"], q:"A 3D XPoint technológia jellege a statikus memóriához hasonló.", a:true, exp:"Nem igényel folyamatos frissítést, és áramtalanítás után is megőrzi az adatot (érdemes összevetni az előadásdia pontos megfogalmazásával)." },
+      { id:10, type:"tf", tags:["mintavizsga"], q:"Az SRAM nem igényel frissítést.", a:true, exp:"A statikus RAM (SRAM) cellái tápellátás alatt periodikus frissítési ciklus nélkül megtartják az állapotukat." },
+      { id:11, type:"tf", tags:["mintavizsga"], q:"Az LCD kijelző háttérvilágítást igényel.", a:true, exp:"A folyadékkristályok nem bocsátanak ki saját fényt, ezért külön háttérvilágítás szükséges." },
+      { id:12, type:"tf", tags:["mintavizsga"], q:"A Neumann architektúra két memóriát tartalmaz.", a:false, exp:"A Neumann architektúra egyetlen közös memóriát használ az adatoknak és utasításoknak; két memóriát a Harvard architektúra használ." },
+      { id:13, type:"tf", tags:["mintavizsga"], q:"A gépi kódú utasítások betűkből állnak.", a:false, exp:"A gépi kód bináris számokból (bitekből) áll; betűs rövidítéseket (mnemonikokat) az assembly használ." },
+      { id:14, type:"tf", tags:["mintavizsga"], q:"A RISC architektúra esetén az utasításkódok mérete változó.", a:false, exp:"A RISC architektúra fix hosszúságú utasításkódokat használ (a változó hossz a CISC jellemzője)." },
+      { id:15, type:"tf", tags:["mintavizsga"], q:"A mentésnél jellemzően nem cél a keresés biztosítása.", a:true, exp:"Biztonsági mentésnél/archiválásnál a kapacitás és az adatbiztonság a fő szempont, nem a gyors kereshetőség." },
+      { id:16, type:"tf", tags:["mintavizsga"], q:"A ferromágneses anyagok jellemző tulajdonsága a hiszterézis.", a:true, exp:"A hiszterézis a ferromágneses anyagok alapvető mágnesezési tulajdonsága, ezen alapul a mágneses adattárolás." },
+      { id:17, type:"tf", tags:["mintavizsga"], q:"Az IGZO kisebb fogyasztású, mint az LCD.", a:true, exp:"Az IGZO panelek kisebb szivárgási árammal és alacsonyabb energiafogyasztással működnek a hagyományos LCD-nél." },
+      { id:18, type:"tf", tags:["mintavizsga"], q:"A RAID0 tükrözést jelent.", a:false, exp:"A RAID0 összefűzést (striping) jelent redundancia nélkül; a tükrözés a RAID1." },
+      { id:19, type:"tf", tags:["mintavizsga"], q:"A kettes számrendszerben 8 helyiértéken 256 érték ábrázolható.", a:true, exp:"2⁸ = 256 különböző érték (előjel nélkül 0-tól 255-ig)." },
+      { id:20, type:"tf", tags:["mintavizsga","generalt"], q:"A NAND technológia közvetlen programfuttatásra alkalmas.", a:false, exp:"A NOR flash alkalmas közvetlen programfuttatásra (XIP), a blokkcímzett NAND nem." },
+      { id:21, type:"tf", tags:["mintavizsga","1zh"], q:"A hétszegmens kijelzős óra értelmezhető analóg óraként.", a:false, exp:"A hétszegmenses kijelzős óra digitális órának minősül, nem analógnak." },
+      { id:22, type:"tf", tags:["mintavizsga","generalt"], q:"Az Excess 127 esetében a mantissza kvázi „törtként szerepel”.", a:true, exp:"Az IEEE 754 lebegőpontos ábrázolásban a mantissza a bináris pont utáni törtrészt tárolja." },
+      { id:23, type:"tf", tags:["mintavizsga"], q:"A tranzisztor feszültségvezérelt eszköz.", a:false, exp:"A bipoláris tranzisztor áramvezérelt eszköz; a FET feszültségvezérelt." },
+      { id:24, type:"tf", tags:["mintavizsga","1zh"], q:"A RAM jelentése „Tetszőleges Hozzáférésű Memória”.", a:true, exp:"A Random Access Memory magyar jelentése Tetszőleges Hozzáférésű Memória." },
+
+      // --- B) 1. ZH – A és B csoport egyedi Igaz/Hamis állításai (36 új + 3 közös = 39 db) ---
+      { id:25, type:"tf", tags:["1zh"], q:"Az informatikában használt „analóg” szó görög eredetű.", a:true, exp:"A szó görög eredetű (jelentése: megfelelő, arányos)." },
+      { id:26, type:"tf", tags:["1zh"], q:"Kettes számrendszerben nem minden tört fejezhető ki pontosan.", a:true, exp:"Például a decimális 0,1 kettes számrendszerben végtelen szakaszos tört." },
+      { id:27, type:"tf", tags:["1zh"], q:"A szabályozás egy nyílt hatásláncú folyamat.", a:false, exp:"A szabályozás zárt hatásláncú (visszacsatolással működik); a vezérlés a nyílt hatásláncú." },
+      { id:28, type:"tf", tags:["1zh"], q:"Az általánosan használt programozási nyelvek deklaratívak.", a:false, exp:"Az általánosan használt programozási nyelvek többsége imperatív." },
+      { id:29, type:"tf", tags:["1zh"], q:"A Harvard architektúra egy buszrendszert használ.", a:false, exp:"A Harvard architektúra külön buszrendszert és külön memóriát használ az utasításoknak és az adatoknak." },
+      { id:30, type:"tf", tags:["1zh"], q:"A napóra csak analóg óraként értelmezhető.", a:true, exp:"Az árnyék folytonos elmozdulásán alapul, nincs diszkrét számlépése." },
+      { id:31, type:"tf", tags:["1zh"], q:"A FET feszültségvezérelt eszköz.", a:true, exp:"A térvezérlésű tranzisztor (FET) vezérléséhez gyakorlatilag csak feszültségre (elektromos térre) van szükség." },
+      { id:32, type:"tf", tags:["1zh"], q:"A TTL akár a ½ alatti szintet is 1-es szintnek érzékeli.", a:false, exp:"A TTL 5 V-os logikai családnál a magas (1-es) szint 2 V felett kezdődik, a 0-s pedig 0,8 V alatt van." },
+      { id:33, type:"tf", tags:["1zh"], q:"A POST a FirmWare egyik szolgáltatása.", a:true, exp:"A Power-On Self-Test az alaplap firmware-ének (BIOS/UEFI) indításkori önteszt szolgáltatása." },
+      { id:34, type:"tf", tags:["1zh"], q:"A tranzisztor és a FET is informatikai szempontból kapcsolóelem.", a:true, exp:"A digitális elektronikában mindkettő kétállapotú kapcsolóként valósít meg logikai kapukat." },
+      { id:35, type:"tf", tags:["1zh"], q:"A homokóra értelmezhető digitális óraként.", a:false, exp:"A homokóra folytonos homokpergés miatt kizárólag analóg óraként értelmezhető." },
+      { id:36, type:"tf", tags:["1zh","generalt"], q:"A CMOS fix feszültségszintekkel dolgozik.", a:false, exp:"A CMOS széles tápfeszültség-tartományban működik; a fix feszültségszint a TTL jellemzője." },
+      { id:37, type:"tf", tags:["1zh"], q:"Informatika szempontból a „random” a „sequence” ellentéte.", a:true, exp:"A tetszőleges/véletlenszerű (random) elérés a soros (szekvenciális) elérés ellentéte." },
+      { id:38, type:"tf", tags:["1zh"], q:"Az 5794861 értéke 10110000110110000101100.", a:false, exp:"Az 5794861 páratlan szám, míg a megadott bináris érték 0-ra végződik (páros), így nem egyezhetnek." },
+      { id:39, type:"tf", tags:["1zh"], q:"A Neumann elv nem nyilatkozik a perifériákról.", a:false, exp:"A Neumann-elvek kimondják, hogy a számítógépnek rendelkeznie kell be- és kimeneti egységekkel (perifériákkal)." },
+      { id:40, type:"tf", tags:["1zh"], q:"A TTL-re jobban jellemző a termikus veszteség, mint a CMOS-ra.", a:true, exp:"A TTL nagyobb áramfelvételű és jobban melegszik, a CMOS lényegesen energiatakarékosabb." },
+      { id:41, type:"tf", tags:["1zh"], q:"A CARRY túlcsordulást jelent.", a:true, exp:"A SzE 1. ZH megoldókulcsa szerint IGAZ (az átvitel/előjel nélküli túlcsordulás bitje; előjeles túlcsordulásra külön az OVERFLOW szolgál)." },
+      { id:42, type:"tf", tags:["1zh"], q:"Az eredeti Turing gép 1-es számrendszert használt.", a:true, exp:"A SzE 1. ZH megoldókulcsa szerint IGAZ (unáris, 1-es számrendszerben dolgozott)." },
+      { id:43, type:"tf", tags:["1zh"], q:"A bipoláris tranzisztor vezérléséhez gyakorlatilag nincs szükség áramra.", a:false, exp:"A bipoláris tranzisztor áramvezérelt eszköz; áramigénytelen vezérlés a FET jellemzője." },
+      { id:44, type:"tf", tags:["1zh"], q:"A shift jobbra azonos a számrendszer alapjával történő szorzással.", a:false, exp:"A jobbra léptetés (shift right) osztással egyenértékű; a szorzás a balra léptetés." },
+      { id:45, type:"tf", tags:["1zh"], q:"A MOSFET gyakorlatilag csak egy szigetelőrétegben tér el a FET-től.", a:true, exp:"A MOSFET (Metal-Oxide-Semiconductor FET) a vezérlőelektróda alatt vékony oxid szigetelőréteget tartalmaz." },
+      { id:46, type:"tf", tags:["1zh"], q:"A napóra értelmezhető digitális óraként.", a:false, exp:"A napóra csak analóg óraként értelmezhető." },
+      { id:47, type:"tf", tags:["1zh"], q:"A shift balra azonos a számrendszer alapjával történő szorzással.", a:true, exp:"Például kettes számrendszerben 1 bittel balra léptetve 2-vel szorozzuk a számot." },
+      { id:48, type:"tf", tags:["1zh"], q:"Az imperatív algoritmus random jellegű.", a:false, exp:"Az imperatív algoritmus szekvenciális, lépésről lépésre meghatározott végrehajtású." },
+      { id:49, type:"tf", tags:["1zh"], q:"A Neumann architektúra egy buszrendszert használ.", a:true, exp:"A közös memória eléréséhez egyetlen buszrendszert használ adatokhoz és utasításokhoz egyaránt." },
+      { id:50, type:"tf", tags:["1zh"], q:"A FET vezérléséhez gyakorlatilag nincs szükség feszültségre.", a:false, exp:"A FET feszültségvezérelt eszköz: a vezérléshez feszültségre van szükség (áramra gyakorlatilag nincs)." },
+      { id:51, type:"tf", tags:["1zh"], q:"A homokóra csak analóg óraként értelmezhető.", a:true, exp:"A homok folytonos mozgásán alapuló időmérés analóg." },
+      { id:52, type:"tf", tags:["1zh"], q:"A vezérlés egy nyílt hatásláncú folyamat.", a:true, exp:"Nincs visszacsatolás; ha lenne visszacsatolás, az már szabályozás volna." },
+      { id:53, type:"tf", tags:["1zh"], q:"Egy HDD jellemzően rendelkezik FirmWare-rel.", a:true, exp:"A merevlemez működését beépített firmware vezérli (BIOS/UEFI az alaplapon van)." },
+      { id:54, type:"tf", tags:["1zh"], q:"Az informatikában használt „analóg” szó latin eredetű.", a:false, exp:"A szó görög eredetű, nem latin." },
+      { id:55, type:"tf", tags:["1zh"], q:"Az OVERFLOW bármelyik helyiértéken bekövetkezhet.", a:false, exp:"Az overflow (túlcsordulás) csak a legmagasabb helyiértéken/előjelbiten történhet meg." },
+      { id:56, type:"tf", tags:["1zh"], q:"A módosított Harvard architektúra egy memóriát használ.", a:false, exp:"A SzE 1. ZH megoldókulcsa szerint HAMIS." },
+      { id:57, type:"tf", tags:["1zh"], q:"A FET vezérléséhez gyakorlatilag csak feszültségre van szükség.", a:true, exp:"Mivel nagy a bemeneti ellenállása, gyakorlatilag árammentesen, feszültséggel vezérelhető." },
+      { id:58, type:"tf", tags:["1zh"], q:"Az eredeti Turing gép 10-es számrendszert használt.", a:false, exp:"A SzE 1. ZH megoldókulcsa szerint az eredeti Turing-gép 1-es számrendszert használt." },
+      { id:59, type:"tf", tags:["1zh"], q:"A TTL egyik előnye a feszültségfüggetlenség.", a:false, exp:"A TTL fix tápfeszültséget igényel; a tág tápfeszültség-tartomány a CMOS előnye." },
+      { id:60, type:"tf", tags:["1zh"], q:"Egy alaplap jellemzően rendelkezik BIOS-sal vagy UEFI-vel.", a:true, exp:"Az alaplap tartalmazza a rendszerindításhoz szükséges BIOS vagy UEFI firmware-t." },
+      { id:61, type:"tf", tags:["1zh"], q:"A CMOS energiatakarékosabb, mint a TTL.", a:true, exp:"A CMOS lényegesen kisebb áramot fogyaszt és kevesebb hőt termel." },
+      { id:62, type:"tf", tags:["1zh"], q:"A bipoláris tranzisztor áramvezérelt eszköz.", a:true, exp:"A bázisáram nagysága vezérli a kimeneti áramot." },
+      { id:63, type:"tf", tags:["1zh"], q:"Az EDVAC számítógép 10-es számrendszert használt.", a:false, exp:"Az EDVAC kettes (bináris) számrendszert használt." },
+
+      // --- C) Korábban generált gyakorló Igaz/Hamis kérdések (17 új + 8 közös = 25 db) ---
+      { id:64, type:"tf", tags:["generalt","2zh"], q:"A DDR4-3600 (PC4-28800) memóriamodul valós órajele 1800 MHz.", a:true, exp:"Effektív órajele 3600 MHz (MT/s), valós órajele ennek a fele (1800 MHz), sávszélessége 28 800 MB/s." },
+      { id:65, type:"tf", tags:["generalt"], q:"Az optikai lemezeken (például CD, DVD) az adatok egymástól független, koncentrikus körökben (sávokban) helyezkednek el.", a:false, exp:"Az optikai lemezeken az adatok egyetlen, belülről kifelé futó spirális sávban helyezkednek el." },
+      { id:66, type:"tf", tags:["generalt","2zh"], q:"Az LCD kijelzőkben használt IPS (In-Plane Switching) panel előnye a TN és VA panelekkel szemben, hogy a folyadékkristályok a kijelző síkjával párhuzamosan fordulnak el, ami szélesebb betekintési szöget és pontosabb színvisszaadást eredményez.", a:true, exp:"IPS esetén a feszültség azonos oldalról érkezik, és a kristályok a síkban fordulnak el." },
+      { id:67, type:"tf", tags:["generalt"], q:"Az SSD technológiában az SLC (Single-Level Cell) cellánként 1 bitet tárol 2 feszültségszinten, míg a TLC (Triple-Level Cell) cellánként 3 bitet tárol 8 feszültségszinten.", a:true, exp:"SLC: 2¹ = 2 szint; TLC: 2³ = 8 feszültségszint." },
+      { id:68, type:"tf", tags:["generalt","2zh"], q:"A RAID 5 tömbhöz legalább 2 merevlemez szükséges, és az adatok egyszerű tükrözésével (mirroring) biztosítja a hibatűrést.", a:false, exp:"A RAID 5-höz minimum 3 meghajtó kell és körbeforgó paritást használ; a tükrözés a RAID 1." },
+      { id:69, type:"tf", tags:["generalt","2zh"], q:"Az Epson Piezo tintasugaras nyomtatási technológiája hőközlés nélkül, egy piezoelektromos kristály mechanikai deformációjával löki ki a tintacseppet.", a:true, exp:"Az Epson Piezo teljesen hőmentes technológia." },
+      { id:70, type:"tf", tags:["generalt","2zh"], q:"A DLP (Digital Light Processing) projektorokban a fehér fényt dikroikus tükrök bontják három alapszínre, és mindegyik szín saját LCD panelen halad át.", a:false, exp:"Ez a 3LCD működése; a DLP egy DMD chip mikrotükreivel és forgó színkerékkel állítja elő a színes képet." },
+      { id:71, type:"tf", tags:["generalt","2zh"], q:"A VLIW architektúrában (pl. Transmeta Crusoe) az utasítások függőségeinek vizsgálata és a párhuzamosításra való optimalizálás a programozó és a fordítóprogram feladata, a processzor már optimalizált kódot hajt végre.", a:true, exp:"Javított megoldókulcs: a VLIW/EPIC megoldásoknál a fordítóprogram optimalizál, míg a szuperskalár CPU-nál maga a hardver." },
+      { id:72, type:"tf", tags:["generalt","2zh"], q:"A RISC processzorok jellemzője a nagyszámú regiszter, a fix hosszúságú utasításszavak és a hatékony pipeline (futószalag) feldolgozás lehetősége.", a:true, exp:"A RISC architektúra nagyszámú, gyakran körkörös szervezésű regisztert és egyszerű, fix hosszúságú utasításokat használ." },
+      { id:73, type:"tf", tags:["generalt"], q:"A cache memória működése során a „write back” (visszaírás) stratégia biztonságosabb, mint a „write through” (átírás), mivel minden íráskor azonnal frissíti a főmemóriát.", a:false, exp:"A „write through” írja ki azonnal a főmemóriába; a „write back” csak később frissít, ezért gyorsabb, de kevésbé biztonságos." },
+      { id:74, type:"tf", tags:["generalt"], q:"A DMA (Direct Memory Access) során az adatátvitel közvetlenül az I/O modul és a főmemória között történik, a CPU aktív közreműködése nélkül.", a:true, exp:"A DMA-vezérlő tehermentesíti a processzort az adatmozgatás alól." },
+      { id:75, type:"tf", tags:["generalt"], q:"A vektoriális megszakításkezelés (vectored interrupt) gyorsabb, mint a lekérdezéses (polling) módszer, mert a megszakítást küldő eszköz azonosítóját/címét is megadja a CPU-nak.", a:true, exp:"Nem kell sorban végigkérdezni minden perifériát." },
+      { id:76, type:"tf", tags:["generalt"], q:"A Little Man Computer (LMC) modellben a 3XX gépi kódú utasítás (STO XX) a megadott postaládában tárolt értéket betölti a számológépbe.", a:false, exp:"A 3XX (STO XX) a számológép tartalmát menti a postaládába; a betöltés az 5XX (LDA XX)." },
+      { id:77, type:"tf", tags:["generalt"], q:"Az eredeti ASCII karakterkódolás 7 bites, így összesen 128 különböző karakter ábrázolására alkalmas.", a:true, exp:"2⁷ = 128 karakter." },
+      { id:78, type:"tf", tags:["generalt"], q:"A PNG képformátum veszteséges tömörítést alkalmaz, és beépített animációs támogatással rendelkezik.", a:false, exp:"A PNG veszteségmentes, és az alapszabvány nem támogat animációt." },
+      { id:79, type:"tf", tags:["generalt","szamitas"], q:"A 8 bites egyes komplemens számábrázolásban a 00111001 + 10010101 összeadás eredménye decimálisan −49.", a:true, exp:"00111001 (+57) + 10010101 (−106) = 11001110; mivel 1-gyel kezdődik, invertálva 00110001 = 49, tehát −49." },
+      { id:80, type:"tf", tags:["generalt","2zh"], q:"Az OKI által alkalmazott LED-es lézernyomtató-technológiában a teljes szélességű LED-sor közvetlenül világítja meg a fényhengert, így nincs szükség forgó többoldalú tükörre (polygonal mirror).", a:true, exp:"Nincs szükség lencsékre és tükrökre sem; forgó tükröt a Canon-féle szkenneres lézernyomtató használ." },
+
+      // --- D) 2. ZH kifejtős & számítási feladatok – Feleletválasztós (26 db) ---
+      { id:81, type:"mc", tags:["2zh"], q:"Melyik gyártó fejlesztette ki eredetileg a forgó többoldalú tükörre (polygonal mirror) épülő szkenneres lézernyomtató-technológiát?", opts:["Canon","OKI","Epson","Lexmark"], a:"Canon", exp:"A szkenneres lézernyomtatót eredetileg a Canon fejlesztette ki (pl. HP és Lexmark modellekben is megjelent); a LED-est az OKI." },
+      { id:82, type:"mc", tags:["2zh"], q:"Miért vékonyabb a SuperDLT (és újabb adatszalagok) mágnesezhető rétege a régebbi DLT szalagokénál, miközben a szalag összvastagsága azonos maradt?", opts:["Hogy feltekercselve az egymás feletti mágneses rétegek távolabb kerüljenek egymástól, csökkentve az átmágneseződés esélyét","Hogy a szalag kevesebb helyet foglaljon a kazettában","Hogy csökkenjen az adatszalag maximális adattárolási sűrűsége","Hogy az olvasófej nagyobb távolságból is működjön"], a:"Hogy feltekercselve az egymás feletti mágneses rétegek távolabb kerüljenek egymástól, csökkentve az átmágneseződés esélyét", exp:"A többi réteg relatíve vastagabb marad, így a feltekert mágneses rétegek közti tér kisebb mértékben hat egymásra." },
+      { id:83, type:"mc", tags:["2zh"], q:"Melyik RAID szint bírja el 2 db merevlemez egyidejű meghibásodását is, és minimum hány meghajtó szükséges hozzá?", opts:["RAID 6 (minimum 4 meghajtó)","RAID 5 (minimum 3 meghajtó)","RAID 1 (minimum 2 meghajtó)","RAID 0 (minimum 2 meghajtó)"], a:"RAID 6 (minimum 4 meghajtó)", exp:"A RAID 6 a RAID 5 továbbfejlesztése, legalább 4 lemez kell hozzá, és 2 meghajtó kiesését is elviseli." },
+      { id:84, type:"mc", tags:["2zh"], q:"Mi a HDD olvasásnál a Latency (elfordulás miatti késleltetés) jelentése?", opts:["Az átlagos idő, ami ahhoz szükséges, hogy a lemez a keresett szektor kezdetéhez forduljon","Az az idő, amíg a fej egyik sávról a másikra mozog","Az adatblokk lemezkezelőből a pufferbe jutásának ideje","A fej gyorsítási és fékezési ideje"], a:"Az átlagos idő, ami ahhoz szükséges, hogy a lemez a keresett szektor kezdetéhez forduljon", exp:"A sávváltás a fejmozgási idő (seek time), az adatátvitel a pufferbe jutás ideje, a szektor befordulása pedig a latency." },
+      { id:85, type:"mc", tags:["2zh"], q:"Mi a Disc Interleaving célja merevlemezeknél?", opts:["A gyorsabb adateléréshez optimalizált logikai szektorsorrend kialakítása a legkisebb Latency érdekében","Az adatok két merevlemezre történő tükrözése","A paritásbitek szétosztása több meghajtóra","A mágneses réteg lézerrel történő helyi melegítése"], a:"A gyorsabb adateléréshez optimalizált logikai szektorsorrend kialakítása a legkisebb Latency érdekében", exp:"Így az egymást követő blokkok elérésekor minimalizálható a felesleges elfordulási várakozás." },
+      { id:86, type:"mc", tags:["2zh"], q:"Melyik technológia teszi lehetővé, hogy a HDD saját, a legkevesebb fejmozgásra optimalizált sorrendben olvassa be a szektorokat?", opts:["NCQ (Native Command Queuing)","HAMR (Heat-Assisted Magnetic Recording)","MAR (Memory Address Register)","DLP (Digital Light Processing)"], a:"NCQ (Native Command Queuing)", exp:"Az NCQ optimalizálja a szektorok beolvasási sorrendjét, a pufferből pedig a valós sorrendben adja át őket az OS-nek." },
+      { id:87, type:"mc", tags:["2zh","szamitas"], q:"Melyek a DDR4-3000 (PC4-24000) memóriamodul adatai (valós órajel / FSB / sávszélesség)?", opts:["1500 MHz / 3000 MHz / 24 000 MB/s","3000 MHz / 6000 MHz / 24 000 MB/s","1500 MHz / 3000 MHz / 12 000 MB/s","750 MHz / 3000 MHz / 24 000 MB/s"], a:"1500 MHz / 3000 MHz / 24 000 MB/s", exp:"DDR esetén a valós órajel az effektív/FSB sebesség fele (1500 MHz), a sávszélesség 3000 × 8 = 24 000 MB/s." },
+      { id:88, type:"mc", tags:["2zh"], q:"Melyik megjelenítő-technológia esetében valósul meg a dinamikus fókusz elektronikus úton?", opts:["CRT (katódsugárcsöves kijelző)","LCD (folyadékkristályos kijelző)","3LCD projektor","DLP projektor"], a:"CRT (katódsugárcsöves kijelző)", exp:"Mechanikus úton a szkenneres lézernyomtató többoldalú tükre (polygonal mirror) valósítja meg." },
+      { id:89, type:"mc", tags:["2zh"], q:"Az alábbi optikai tárolólemezek közül melyikben teszi meg a fény a legrövidebb utat?", opts:["Blu-ray (BD)","DVD","CD","SuperDLT"], a:"Blu-ray (BD)", exp:"Így minimalizálható a fényáttörés és a fényszóródás mértéke a vékonyabb védőrétegen." },
+      { id:90, type:"mc", tags:["2zh"], q:"Melyik tintasugaras nyomtatási technológia melegít levegőbuborékot, tehát csak közvetetten melegíti a tintát?", opts:["Canon BubbleJet","HP InkJet","Epson Piezo","OKI LED"], a:"Canon BubbleJet", exp:"A HP InkJet közvetlenül a tintát melegíti, az Epson Piezo pedig teljesen hőmentes." },
+      { id:91, type:"mc", tags:["2zh"], q:"Mi a MAR és az MDR regiszterek feladata memóriaeléréskor?", opts:["MAR kiválasztja a tárolóhely címét; MDR tartalmazza a kiolvasott/írandó adatot","MAR hajtja végre az aritmetikai műveleteket; MDR tárolja a kimenetet","MAR az utasításszámláló; MDR a vezérlőegység","MAR a gyorsítótár; MDR a háttértár"], a:"MAR kiválasztja a tárolóhely címét; MDR tartalmazza a kiolvasott/írandó adatot", exp:"MAR = Memory Address Register (címregiszter), MDR = Memory Data Register (adatregiszter)." },
+      { id:92, type:"mc", tags:["2zh"], q:"Az LMC (Little Man Computer) modellben mi felel meg az ALU-nak, illetve az operatív memóriának?", opts:["Számológép (Calculator) = ALU; Postaládák (Mailboxes) = operatív memória","Kimeneti kosár = ALU; Reset gomb = operatív memória","Postaládák = ALU; Számológép = operatív memória","Be-/kimeneti kosár = ALU; Utasításszámláló = operatív memória"], a:"Számológép (Calculator) = ALU; Postaládák (Mailboxes) = operatív memória", exp:"Emellett két klasszikus regiszter van: az utasításszámláló (PC) és az akkumulátor (Calculator)." },
+      { id:93, type:"mc", tags:["2zh"], q:"Melyik architektúrára jellemző a memóriaelérés csak Load és Store utasításokkal, valamint a huzalozott (hardveres) vezérlés?", opts:["RISC","CISC","VLIW","EPIC"], a:"RISC", exp:"A CISC sokféle memóriaelérő utasítást, kevés általános regisztert és mikroprogramozott (szoftveres) vezérlést használ." },
+      { id:94, type:"mc", tags:["2zh"], q:"Milyen felépítésű a 128 bites VLIW (pl. Crusoe) architektúra utasításcsomagja?", opts:["4 × 32 bites elemi utasítás, amelyek párhuzamosan hajtódnak végre","2 × 64 bites utasítás egymás után","8 × 16 bites mikroprogramozott utasítás","Változó hosszúságú, szuperskalár hardver által átrendezett blokkok"], a:"4 × 32 bites elemi utasítás, amelyek párhuzamosan hajtódnak végre", exp:"A 128 bites csomag négy 32 bites elemi utasítást fog össze párhuzamos végrehajtásra." },
+      { id:95, type:"mc", tags:["2zh"], q:"Mi az adatfüggés (a szekvenciális utasítások párhuzamosításának egyik akadálya)?", opts:["Az egyik utasítás fel akarja használni a másik eredményét, ezért ki kell várnia annak befejeződését","Az egyik utasítás elágazást tartalmaz a másik eredményétől függően","A processzorban elfogynak az általános regiszterek","A gyorsítótár megtelik és visszaír a főmemóriába"], a:"Az egyik utasítás fel akarja használni a másik eredményét, ezért ki kell várnia annak befejeződését", exp:"A másik elvi akadály a vezérlésfüggés (elágazások függése egy korábbi utasítás eredményétől)." },
+      { id:96, type:"mc", tags:["1zh","szamitas"], q:"Mennyi az 549 + 63 összeadás végeredménye BCD kódolásban?", opts:["0110 0001 0010","0101 0011 0001","0110 0000 0010","0100 0110 0010"], a:"0110 0001 0010", exp:"Decimálisan 549 + 63 = 612 → 6 (0110), 1 (0001), 2 (0010)." },
+      { id:97, type:"mc", tags:["1zh","szamitas"], q:"Mennyi a 495 + 36 összeadás végeredménye BCD kódolásban?", opts:["0101 0011 0001","0110 0001 0010","0101 0010 0001","0100 0011 0001"], a:"0101 0011 0001", exp:"Decimálisan 495 + 36 = 531 → 5 (0101), 3 (0011), 1 (0001)." },
+      { id:98, type:"mc", tags:["1zh","szamitas"], q:"Mi az 1010001110001111 bináris szám hexadecimális alakja?", opts:["A38F","B38E","A28F","938F"], a:"A38F", exp:"Négyes csoportokban: 1010=A, 0011=3, 1000=8, 1111=F → A38F." },
+      { id:99, type:"mc", tags:["1zh","szamitas"], q:"Mi a B1E9 hexadecimális szám bináris alakja?", opts:["1011000111101001","1010000111101001","1011000111011001","1011001011101001"], a:"1011000111101001", exp:"B=1011, 1=0001, E=1110, 9=1001 → 1011000111101001." },
+      { id:100, type:"mc", tags:["1zh","szamitas"], q:"Mi az 1001010011001101 bináris szám hexadecimális alakja?", opts:["94CD","94CE","84CD","A4CD"], a:"94CD", exp:"1001=9, 0100=4, 1100=C, 1101=D → 94CD." },
+      { id:101, type:"mc", tags:["1zh","szamitas"], q:"Mi a 7AE2 hexadecimális szám bináris alakja?", opts:["0111101011100010","0111101111100010","0110101011100010","0111101011010010"], a:"0111101011100010", exp:"7=0111, A=1010, E=1110, 2=0010 → 0111101011100010." },
+      { id:102, type:"mc", tags:["1zh","szamitas"], q:"Hogyan értelmezhető az 10010110 bitmintázat (tiszta bináris / BCD / kettes komplemens)?", opts:["150 / 96 / −106","150 / 96 / −22","146 / 96 / −106","150 / 86 / −105"], a:"150 / 96 / −106", exp:"Tiszta bináris: 128+16+4+2=150; BCD: 1001=9, 0110=6 → 96; Kettes komplemens: negatív, invertálva+1 = 106 → −106." },
+      { id:103, type:"mc", tags:["1zh","szamitas"], q:"Mi az XNOR, az XOR és a statikus hazárd pontos jelentése? (Válaszd a helyes állítást!)", opts:["XNOR: egyenértékűség (azonos bemenetekre 1); XOR: antivalencia (eltérőekre 1); statikus hazárd: kapukésleltetési eltérés miatt eltérő időben érkező jelek","XNOR: eltérő bemenetekre 1; XOR: azonos bemenetekre 1; statikus hazárd: tápfeszültség-esés","XNOR: mindkét bemenet 1-re 0; XOR: mindig 1; statikus hazárd: túlcsordulás","Mindkét kapu csak akkor 1, ha mindkét bemenet 1"], a:"XNOR: egyenértékűség (azonos bemenetekre 1); XOR: antivalencia (eltérőekre 1); statikus hazárd: kapukésleltetési eltérés miatt eltérő időben érkező jelek", exp:"A statikus hazárd kiváltó oka, amikor a jelek nem egyszerre, pl. egy kapunyi késéssel érkeznek a kapu bemeneteire." }
+    ];
+
+    /* Kategória definíciók élő szűrővel */
+    const CATEGORIES = [
+      { key:"all",         name:"Összes kérdés",                 desc:"Teljes összevont kérdésbank (I/H + MC)",        filter: q => true },
+      { key:"tf",          name:"Csak Igaz/Hamis",               desc:"Az összes 77 Igaz/Hamis állítás",               filter: q => q.type === "tf" },
+      { key:"mintavizsga", name:"SzE Mintavizsga",               desc:"A hivatalos mintavizsga 24 kérdése",            filter: q => q.tags.includes("mintavizsga") },
+      { key:"1zh",         name:"1. ZH – A & B csoport",         desc:"A Pot Zh SZGA.docx 1. ZH-s állításai",          filter: q => q.tags.includes("1zh") },
+      { key:"generalt",    name:"Generált gyakorlók (1–2. rész)",desc:"A korábban generált I/H gyakorlók",             filter: q => q.tags.includes("generalt") },
+      { key:"2zh",         name:"2. ZH kifejtős & számítások",   desc:"26 négy válaszlehetőséges feleletválasztós",    filter: q => q.tags.includes("2zh") && q.type === "mc" || (q.tags.includes("szamitas") && q.type === "mc") }
+    ];
+
+    /* Forrásjelvények megjelenítése */
+    const TAG_LABELS = {
+      mintavizsga: ["Mintavizsga", "b-mintavizsga"],
+      "1zh":       ["1. ZH", "b-1zh"],
+      "2zh":       ["2. ZH", "b-2zh"],
+      generalt:    ["Generált I/H", "b-generalt"],
+      szamitas:    ["Számítás", "b-szamitas"]
+    };
+
+    /* =====================================================================
+       ÁLLAPOT & LOCALSTORAGE
+       ===================================================================== */
+    const STORE_KEY = "szge_gknb_intm110_v1";
+    const defaultStats = { bestPct: null, runs: 0, seenIds: [] };
+
+    function loadStats() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        return raw ? { ...defaultStats, ...JSON.parse(raw) } : { ...defaultStats };
+      } catch (e) {
+        return { ...defaultStats };
+      }
+    }
+    function saveStats(s) {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {}
+    }
+
+    let stats = loadStats();
+    let selectedCat = "all";
+    let selectedCount = "all";
+    let session = {
+      items: [],
+      index: 0,
+      ok: 0,
+      bad: 0,
+      answered: false,
+      currentOpts: [],
+      records: []
+    };
+    let reviewMode = "all";
+
+    /* Segédfüggvények */
+    const $ = id => document.getElementById(id);
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+    function renderBadges(q) {
+      const typeLabel = q.type === "tf" ? "Igaz / Hamis" : "Feleletválasztós";
+      const tagHtml = q.tags.map(t => {
+        const [lbl, cls] = TAG_LABELS[t] || [t, "b-type"];
+        return `<span class="badge ${cls}">${lbl}</span>`;
+      }).join("");
+      return `${tagHtml}<span class="badge b-type">${typeLabel}</span>`;
+    }
+    function getGrade(pct) {
+      if (pct >= 88) return "5 – Jeles";
+      if (pct >= 75) return "4 – Jó";
+      if (pct >= 62) return "3 – Közepes";
+      if (pct >= 50) return "2 – Elégséges";
+      return "1 – Elégtelen";
+    }
+
+    /* Nézetváltás */
+    function showView(name) {
+      ["viewHome","viewQuiz","viewResult","viewBank"].forEach(v => $(v).classList.add("hidden"));
+      $(name).classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* Téma (sötét/világos) */
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      $("btnTheme").textContent = theme === "dark" ? "☀️" : "🌙";
+      try { localStorage.setItem(STORE_KEY + "_theme", theme); } catch (e) {}
+    }
+    (function initTheme() {
+      let t = "light";
+      try {
+        t = localStorage.getItem(STORE_KEY + "_theme") ||
+            (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      } catch (e) {}
+      applyTheme(t);
+    })();
+    $("btnTheme").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      applyTheme(cur === "dark" ? "light" : "dark");
+    });
+
+    /* =====================================================================
+       KEZDŐLAP RENDERELÉS
+       ===================================================================== */
+    function renderHome() {
+      $("statTotalQ").textContent = QUESTIONS.length;
+      $("statBest").textContent = stats.bestPct === null ? "—" : `${stats.bestPct}%`;
+      $("statRuns").textContent = stats.runs;
+      $("statSeen").textContent = `${stats.seenIds.length} / ${QUESTIONS.length}`;
+
+      const grid = $("catGrid");
+      grid.innerHTML = CATEGORIES.map(cat => {
+        const count = QUESTIONS.filter(cat.filter).length;
+        const active = cat.key === selectedCat ? "active" : "";
+        return `
+          <button type="button" class="cat-card ${active}" data-cat="${cat.key}">
+            <div class="cat-card-top">
+              <span class="cat-name">${escapeHtml(cat.name)}</span>
+              <span class="cat-count">${count} db</span>
+            </div>
+            <span class="cat-desc">${escapeHtml(cat.desc)}</span>
+          </button>`;
+      }).join("");
+
+      grid.querySelectorAll(".cat-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedCat = btn.getAttribute("data-cat");
+          renderHome();
+        });
+      });
+    }
+
+    $("countGroup").querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        $("countGroup").querySelectorAll("button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedCount = btn.getAttribute("data-count");
+      });
+    });
+
+    /* =====================================================================
+       KVÍZ INDÍTÁS & MŰKÖDÉS
+       ===================================================================== */
+    function startQuiz(customItems) {
+      let pool;
+      if (customItems) {
+        pool = customItems.slice();
+      } else {
+        const cat = CATEGORIES.find(c => c.key === selectedCat) || CATEGORIES[0];
+        pool = QUESTIONS.filter(cat.filter);
+      }
+
+      if ($("chkShuffleQ").checked) pool = shuffle(pool);
+      if (!customItems && selectedCount !== "all") {
+        pool = pool.slice(0, Number(selectedCount));
+      }
+
+      session = {
+        items: pool,
+        index: 0,
+        ok: 0,
+        bad: 0,
+        answered: false,
+        currentOpts: [],
+        records: []
+      };
+      showView("viewQuiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = session.items[session.index];
+      const total = session.items.length;
+      session.answered = false;
+
+      $("quizCounter").textContent = `${session.index + 1} / ${total}`;
+      $("hudOk").textContent = `✓ ${session.ok}`;
+      $("hudBad").textContent = `✗ ${session.bad}`;
+      const done = session.ok + session.bad;
+      $("hudPct").textContent = done ? `${Math.round((session.ok / done) * 100)}%` : "0%";
+      $("progressFill").style.width = `${(session.index / total) * 100}%`;
+
+      $("quizBadges").innerHTML = renderBadges(q);
+      $("quizQuestion").textContent = q.q;
+      $("quizFeedback").classList.add("hidden");
+      $("quizFeedback").classList.remove("ok", "bad");
+      $("btnNext").disabled = true;
+      $("btnNext").textContent = session.index + 1 === total ? "Eredmény megtekintése →" : "Következő kérdés →";
+
+      const ansWrap = $("quizAnswers");
+      if (q.type === "tf") {
+        session.currentOpts = [
+          { label: "Igaz", val: true, key: "I" },
+          { label: "Hamis", val: false, key: "H" }
+        ];
+        ansWrap.className = "answers-tf";
+        ansWrap.innerHTML = session.currentOpts.map((o, idx) => `
+          <button type="button" class="ans-btn tf-btn" data-idx="${idx}">
+            <span class="ans-key">${o.key}</span>
+            <span>${o.label}</span>
+          </button>`).join("");
+      } else {
+        const opts = $("chkShuffleOpt").checked ? shuffle(q.opts) : q.opts.slice();
+        const keys = ["A","B","C","D"];
+        session.currentOpts = opts.map((text, idx) => ({ label: text, val: text, key: keys[idx] }));
+        ansWrap.className = "answers-mc";
+        ansWrap.innerHTML = session.currentOpts.map((o, idx) => `
+          <button type="button" class="ans-btn" data-idx="${idx}">
+            <span class="ans-key">${o.key}</span>
+            <span>${escapeHtml(o.label)}</span>
+          </button>`).join("");
+      }
+
+      ansWrap.querySelectorAll(".ans-btn").forEach(btn => {
+        btn.addEventListener("click", () => handleAnswer(Number(btn.getAttribute("data-idx"))));
+      });
+    }
+
+    function handleAnswer(idx) {
+      if (session.answered) return;
+      session.answered = true;
+
+      const q = session.items[session.index];
+      const chosen = session.currentOpts[idx];
+      const isCorrect = chosen.val === q.a;
+
+      if (isCorrect) session.ok++;
+      else session.bad++;
+
+      if (!stats.seenIds.includes(q.id)) {
+        stats.seenIds.push(q.id);
+        saveStats(stats);
+      }
+
+      session.records.push({ q, chosenLabel: chosen.label, isCorrect });
+
+      const btns = $("quizAnswers").querySelectorAll(".ans-btn");
+      btns.forEach((btn, i) => {
+        btn.disabled = true;
+        const optVal = session.currentOpts[i].val;
+        if (optVal === q.a) btn.classList.add("correct");
+        else if (i === idx && !isCorrect) btn.classList.add("wrong");
+      });
+
+      const fb = $("quizFeedback");
+      fb.classList.remove("hidden", "ok", "bad");
+      fb.classList.add(isCorrect ? "ok" : "bad");
+      $("fbTitle").textContent = isCorrect ? "✓ Helyes válasz!" : `✗ Hibás válasz — Helyes: ${q.type === "tf" ? (q.a ? "Igaz" : "Hamis") : q.a}`;
+      $("fbExp").textContent = q.exp;
+
+      $("hudOk").textContent = `✓ ${session.ok}`;
+      $("hudBad").textContent = `✗ ${session.bad}`;
+      const done = session.ok + session.bad;
+      $("hudPct").textContent = `${Math.round((session.ok / done) * 100)}%`;
+      $("progressFill").style.width = `${((session.index + 1) / session.items.length) * 100}%`;
+      $("btnNext").disabled = false;
+    }
+
+    function nextStep() {
+      if (!session.answered) return;
+      if (session.index + 1 < session.items.length) {
+        session.index++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    /* =====================================================================
+       EREDMÉNY NÉZET
+       ===================================================================== */
+    function finishQuiz() {
+      const total = session.items.length;
+      const pct = total ? Math.round((session.ok / total) * 100) : 0;
+      const grade = getGrade(pct);
+
+      stats.runs++;
+      if (stats.bestPct === null || pct > stats.bestPct) stats.bestPct = pct;
+      saveStats(stats);
+
+      $("resPct").textContent = `${pct}%`;
+      $("resGrade").textContent = grade;
+      $("resTitle").textContent = pct >= 50 ? "Szép munka! Sikeres szint." : "Érdemes még gyakorolni.";
+      $("resSummary").textContent = `${total} kérdésből ${session.ok} helyes, ${session.bad} hibás válasz. Becsült egyetemi érdemjegy: ${grade}.`;
+
+      const circ = 364.42;
+      const offset = circ - (pct / 100) * circ;
+      const ring = $("ringCircle");
+      ring.style.stroke = pct >= 75 ? "var(--ok)" : pct >= 50 ? "var(--primary)" : "var(--bad)";
+      setTimeout(() => { ring.style.transition = "stroke-dashoffset 0.6s ease"; ring.style.strokeDashoffset = offset; }, 40);
+
+      const wrongCount = session.records.filter(r => !r.isCorrect).length;
+      $("btnRetryWrong").classList.toggle("hidden", wrongCount === 0);
+
+      reviewMode = "all";
+      $("reviewFilter").querySelectorAll("button").forEach(b => b.classList.toggle("active", b.getAttribute("data-rf") === "all"));
+      renderReviewList();
+      showView("viewResult");
+    }
+
+    function renderReviewList() {
+      const list = session.records.filter(r => reviewMode === "all" || !r.isCorrect);
+      if (!list.length) {
+        $("reviewList").innerHTML = `<p style="color:var(--text-soft);">Nincs megjeleníthető hibás kérdés — hibátlan teljesítmény!</p>`;
+        return;
+      }
+      $("reviewList").innerHTML = list.map(r => {
+        const correctStr = r.q.type === "tf" ? (r.q.a ? "Igaz" : "Hamis") : r.q.a;
+        return `
+          <div class="review-item ${r.isCorrect ? "ok" : "bad"}">
+            <div class="badges" style="margin-bottom:6px;">${renderBadges(r.q)}</div>
+            <div class="review-q">${escapeHtml(r.q.q)}</div>
+            <div class="review-meta">
+              Te válaszod: <strong>${escapeHtml(r.chosenLabel)}</strong>
+              ${r.isCorrect ? "" : ` · Helyes: <strong style="color:var(--ok);">${escapeHtml(correctStr)}</strong>`}
+              <br/><span>${escapeHtml(r.q.exp)}</span>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    $("reviewFilter").querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        $("reviewFilter").querySelectorAll("button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        reviewMode = btn.getAttribute("data-rf");
+        renderReviewList();
+      });
+    });
+
+    /* =====================================================================
+       KÉRDÉSBANK BÖNGÉSZŐ
+       ===================================================================== */
+    function renderBank() {
+      const term = $("bankSearch").value.trim().toLowerCase();
+      const cat = $("bankCat").value;
+      const typ = $("bankType").value;
+
+      const filtered = QUESTIONS.filter(q => {
+        if (cat !== "all" && !q.tags.includes(cat)) return false;
+        if (typ !== "all" && q.type !== typ) return false;
+        if (term) {
+          const hay = (q.q + " " + q.exp + " " + (q.opts ? q.opts.join(" ") : "")).toLowerCase();
+          if (!hay.includes(term)) return false;
+        }
+        return true;
+      });
+
+      $("bankCountText").textContent = `${filtered.length} / ${QUESTIONS.length} kérdés megjelenítve`;
+      $("bankList").innerHTML = filtered.map(q => {
+        let ansBadge;
+        if (q.type === "tf") {
+          ansBadge = `<span class="bank-ans ${q.a ? "true" : "false"}">${q.a ? "IGAZ" : "HAMIS"}</span>`;
+        } else {
+          ansBadge = `<span class="bank-ans mc">Helyes: ${escapeHtml(q.a)}</span>`;
+        }
+        return `
+          <div class="bank-item">
+            <div class="badges" style="margin-bottom:6px;">${renderBadges(q)}<span class="badge b-type">#${q.id}</span></div>
+            <div class="review-q">${escapeHtml(q.q)}</div>
+            <div style="margin-top:6px; font-size:0.88rem; color:var(--text-muted);">
+              ${ansBadge} ${escapeHtml(q.exp)}
+            </div>
+          </div>`;
+      }).join("") || `<p style="color:var(--text-soft);">Nincs a szűrőnek megfelelő kérdés.</p>`;
+    }
+
+    /* =====================================================================
+       ESEMÉNYKEZELŐK & BILLENTYŰPARANCSOK
+       ===================================================================== */
+    $("btnStart").addEventListener("click", () => startQuiz());
+    $("btnNext").addEventListener("click", nextStep);
+    $("btnBackMenu").addEventListener("click", () => { renderHome(); showView("viewHome"); });
+    $("btnHomeBrand").addEventListener("click", () => { renderHome(); showView("viewHome"); });
+    $("btnResHome").addEventListener("click", () => { renderHome(); showView("viewHome"); });
+    $("btnNewQuiz").addEventListener("click", () => startQuiz());
+    $("btnRetryWrong").addEventListener("click", () => {
+      const wrongs = session.records.filter(r => !r.isCorrect).map(r => r.q);
+      if (wrongs.length) startQuiz(wrongs);
+    });
+
+    function openBank() { renderBank(); showView("viewBank"); }
+    $("btnOpenBank").addEventListener("click", openBank);
+    $("btnNavBank").addEventListener("click", openBank);
+    $("btnBankBack").addEventListener("click", () => { renderHome(); showView("viewHome"); });
+    $("bankSearch").addEventListener("input", renderBank);
+    $("bankCat").addEventListener("change", renderBank);
+    $("bankType").addEventListener("change", renderBank);
+
+    document.addEventListener("keydown", e => {
+      if ($("viewQuiz").classList.contains("hidden")) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+      const k = e.key.toLowerCase();
+      const q = session.items[session.index];
+      if (!q) return;
+
+      if (!session.answered) {
+        if (q.type === "tf") {
+          if (k === "i" || k === "1") handleAnswer(0);
+          else if (k === "h" || k === "2") handleAnswer(1);
+        } else {
+          if (["1","2","3","4"].includes(k)) handleAnswer(Number(k) - 1);
+          else if (["a","b","c","d"].includes(k)) handleAnswer(["a","b","c","d"].indexOf(k));
+        }
+      } else if (k === "enter" || k === "arrowright") {
+        e.preventDefault();
+        nextStep();
+      }
+    });
+
+    /* Indulás */
+    renderHome();
+  </script>
+</body>
+</html>
